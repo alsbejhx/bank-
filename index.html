@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الأنمي المطور</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --glass: rgba(0, 0, 0, 0.85);
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden; transition: 0.5s;
+        }
+
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.alphacoders.com/132/1322502.jpeg') no-repeat center center fixed;
+            background-size: cover; z-index: -2; filter: brightness(0.4);
+        }
+
+        .login-container { display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .neon-box {
+            background: var(--glass); padding: 35px; border-radius: 20px;
+            border: 2px solid var(--neon-blue); box-shadow: 0 0 20px var(--neon-blue), inset 0 0 10px var(--neon-blue);
+            text-align: center; color: white; position: relative;
+        }
+        .neon-input {
+            display: block; width: 260px; padding: 12px; margin: 15px auto;
+            background: rgba(255,255,255,0.1); border: 1px solid var(--neon-blue);
+            border-radius: 8px; color: white; text-align: center; outline: none;
+        }
+        .neon-btn {
+            padding: 12px 40px; background: transparent; color: var(--neon-blue);
+            border: 2px solid var(--neon-blue); border-radius: 10px;
+            cursor: pointer; font-weight: bold; box-shadow: 0 0 15px var(--neon-blue); transition: 0.3s;
+        }
+        .neon-btn:hover { background: var(--neon-blue); color: black; box-shadow: 0 0 35px var(--neon-blue); }
+
+        .top-controls { position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; gap: 10px; }
+        .theme-btn { padding: 8px 15px; border-radius: 20px; border: none; cursor: pointer; font-weight: bold; }
+        .falling { position: fixed; top: -50px; z-index: 999; pointer-events: none; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        #main-app { display: none; padding: 20px; padding-bottom: 100px; color: white; }
+        .section { display: none; animation: fadeIn 0.5s; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .mada-card {
+            width: 320px; height: 180px; background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            border-radius: 15px; margin: 20px auto; padding: 20px; color: white; position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; color: white; }
+        th, td { padding: 10px; border-bottom: 1px solid #333; text-align: center; }
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; background: #000;
+            display: flex; justify-content: space-around; padding: 12px 0; border-top: 2px solid var(--neon-blue);
+        }
+        .nav-item { color: white; background: none; border: none; cursor: pointer; text-align: center; }
+        
+        .footer-links { position: fixed; bottom: 85px; left: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 1000; }
+        .contact-icon { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; font-size: 20px; }
+    </style>
+</head>
+<body id="bodyTag">
+    <div class="bg-overlay"></div>
+
+    <div class="top-controls">
+        <button class="theme-btn" style="background: #222; color: #fff;" onclick="setTheme('boy')">ولادي ☠️</button>
+        <button class="theme-btn" style="background: #ffc0cb;" onclick="setTheme('girl')">بناتي 💕</button>
+        <button class="theme-btn" onclick="toggleMusic()"><i class="fas fa-music"></i></button>
+    </div>
+
+    <div id="login-screen" class="login-container">
+        <div class="neon-box">
+            <div style="font-size: 50px;">🏦</div>
+            <h2>بنك الأنمي المركزي</h2>
+            <input type="text" id="userIn" class="neon-input" placeholder="اسم المستخدم">
+            <input type="password" id="passIn" class="neon-input" placeholder="كلمة المرور">
+            <button class="neon-btn" onclick="login()">دخول</button>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <div id="tab-home" class="section active">
+            <div class="mada-card">
+                <div style="display:flex; justify-content:space-between"><span>mada</span><i class="fas fa-wifi"></i></div>
+                <div style="margin-top:40px; font-size:18px; letter-spacing:2px">**** **** **** <span id="cardLast">00</span></div>
+                <div style="margin-top:30px;">
+                    <small id="userNickShow">الاسم</small><br>
+                    <span style="font-size:26px" id="userBalance">0</span> بوينت
+                </div>
+            </div>
+            <div class="neon-box" style="margin-top:20px; width:90%; margin:auto;">
+                <p id="adminAd">📢 إعلان الإدارة: أهلاً بك في نظام الحفظ التلقائي الجديد.</p>
+                <button class="neon-btn" style="padding:5px 15px" onclick="changePassPrompt()">تعديل كلمة المرور</button>
+            </div>
+        </div>
+
+        <div id="tab-bank" class="section">
+            <div class="neon-box">
+                <h3>🏦 إرسال حوالة</h3>
+                <input type="text" id="bankSearch" class="neon-input" placeholder="بحث عن مستلم (أبجدي)..." oninput="updateBankList()">
+                <select id="targetUser" class="neon-input" style="background:#111"></select>
+                <input type="password" id="bankPass" class="neon-input" placeholder="كلمة مرورك للتأكيد">
+                <input type="number" id="bankAmount" class="neon-input" placeholder="المبلغ">
+                <button class="neon-btn" onclick="sendMoney()">تأكيد الإرسال</button>
+            </div>
+        </div>
+
+        <div id="tab-admin" class="section">
+            <div class="neon-box">
+                <h3>⚙️ الإدارة والتحكم</h3>
+                <div id="adminControls">
+                    <button class="neon-btn" style="margin:5px" onclick="toggleDiv('addUserDiv')">إضافة حساب</button>
+                    <button class="neon-btn" style="margin:5px" onclick="toggleDiv('userListDiv'); renderUsersTable();">قائمة الأعضاء</button>
+                    <button class="neon-btn" style="margin:5px" onclick="toggleDiv('logsDiv'); renderLogs();">سجل الحوالات</button>
+                </div>
+
+                <div id="addUserDiv" style="display:none; background:rgba(255,255,255,0.05); padding:10px; border-radius:10px; margin-top:10px;">
+                    <input type="text" id="nNick" class="neon-input" placeholder="اللقب">
+                    <input type="text" id="nUser" class="neon-input" placeholder="اسم المستخدم">
+                    <input type="text" id="nPass" class="neon-input" placeholder="كلمة المرور">
+                    <input type="number" id="nBal" class="neon-input" placeholder="المبلغ الأولي">
+                    <select id="nRole" class="neon-input" style="background:#111">
+                        <option value="member">عضو</option>
+                        <option value="admin">مشرف</option>
+                    </select>
+                    <button class="neon-btn" onclick="addNewUser()">إضافة الآن</button>
+                </div>
+
+                <div id="userListDiv" style="display:none; margin-top:15px; max-height:400px; overflow-y:auto;">
+                    <table>
+                        <thead><tr><th>اللقب</th><th>الرصيد</th><th>التحكم</th></tr></thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+
+                <div id="logsDiv" style="display:none; margin-top:15px;">
+                    <div id="allLogs" style="text-align:right; font-size:12px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-links" id="adminLinks" style="display:none;">
+        <a href="https://wa.me/966000000000" target="_blank" class="contact-icon" style="background:#25d366;"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://t.me/YourUsername" target="_blank" class="contact-icon" style="background:#0088cc;"><i class="fab fa-telegram-plane"></i></a>
+    </div>
+
+    <nav class="bottom-nav" id="navBar" style="display:none">
+        <button class="nav-item" onclick="showTab('tab-home')"><i class="fas fa-home"></i><br>الرئيسية</button>
+        <button class="nav-item" onclick="showTab('tab-bank')"><i class="fas fa-university"></i><br>البنك</button>
+        <button class="nav-item" id="adminTabBtn" onclick="showTab('tab-admin')" style="display:none"><i class="fas fa-user-shield"></i><br>الإدارة</button>
+    </nav>
+
+    <audio id="bgMusic" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+    <script>
+        // --- وظيفة الحفظ والاستدعاء الذكي ---
+        const defaultDb = [
+            { nickname: "ميغومي", user: "megumi", pass: "megumi49", balance: 5201000, role: "member" },
+            { nickname: "المطور", user: "admin", pass: "admin100", balance: 9999999, role: "dev" },
+            { nickname: "لوفي", user: "luffy", pass: "luffy69", balance: 557000, role: "admin" }
+        ];
+
+        // تحميل البيانات من المتصفح أو استخدام الافتراضي
+        let db = JSON.parse(localStorage.getItem('animeBankDB')) || defaultDb;
+        let logs = JSON.parse(localStorage.getItem('animeBankLogs')) || [];
+
+        function saveToStorage() {
+            localStorage.setItem('animeBankDB', JSON.stringify(db));
+            localStorage.setItem('animeBankLogs', JSON.stringify(logs));
+        }
+
+        let currentUser = null;
+        let rainInterval = null;
+
+        function login() {
+            const u = document.getElementById('userIn').value;
+            const p = document.getElementById('passIn').value;
+            const user = db.find(x => x.user === u && x.pass === p);
+            if(user) {
+                currentUser = user;
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                document.getElementById('navBar').style.display = 'flex';
+                loadUI();
+            } else { alert("البيانات خاطئة!"); }
+        }
+
+        function loadUI() {
+            document.getElementById('userBalance').innerText = currentUser.balance.toLocaleString();
+            document.getElementById('userNickShow').innerText = currentUser.nickname;
+            document.getElementById('cardLast').innerText = currentUser.pass.slice(-2);
+            if(currentUser.role === 'admin' || currentUser.role === 'dev') document.getElementById('adminTabBtn').style.display = 'block';
+            if(currentUser.role === 'dev') document.getElementById('adminLinks').style.display = 'flex';
+            updateBankList();
+        }
+
+        function updateBankList() {
+            const s = document.getElementById('bankSearch').value.toLowerCase();
+            const sel = document.getElementById('targetUser');
+            sel.innerHTML = "";
+            db.filter(x => x.nickname.toLowerCase().includes(s))
+              .sort((a,b) => a.nickname.localeCompare(b.nickname))
+              .forEach(x => {
+                let o = document.createElement('option');
+                o.value = x.user; o.text = x.nickname;
+                sel.add(o);
+            });
+        }
+
+        function sendMoney() {
+            const target = db.find(x => x.user === document.getElementById('targetUser').value);
+            const amt = parseInt(document.getElementById('bankAmount').value);
+            if(document.getElementById('bankPass').value !== currentUser.pass) return alert("كلمة المرور خطأ!");
+            if(amt <= 0 || isNaN(amt)) return alert("أدخل مبلغاً صحيحاً!");
+            if(amt > currentUser.balance) return alert("رصيدك لا يكفي!");
+            
+            if(confirm(`هل أنت متأكد من تحويل ياحلو ${amt} إلى ${target.nickname}؟`)) {
+                currentUser.balance -= amt;
+                target.balance += amt;
+                logs.unshift(`✅ تحويل: ${amt} من [${currentUser.nickname}] إلى [${target.nickname}]`);
+                saveToStorage(); // حفظ فوري بعد التحويل
+                alert("تم التحويل بنجاح!"); 
+                loadUI();
+            }
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('usersTable');
+            tbody.innerHTML = db.map((u, i) => `
+                <tr>
+                    <td>${u.nickname} ${u.role === 'admin' ? '🛡️' : ''}</td>
+                    <td>${u.balance.toLocaleString()}</td>
+                    <td>
+                        <button onclick="delUser(${i})" title="حذف" style="color:red; background:none; border:none; cursor:pointer;"><i class="fas fa-trash"></i></button>
+                        <button onclick="changeRole(${i})" title="رتبة" style="color:gold; background:none; border:none; cursor:pointer;"><i class="fas fa-shield-alt"></i></button>
+                        <button onclick="addCash(${i})" title="رصيد" style="color:green; background:none; border:none; cursor:pointer;"><i class="fas fa-plus"></i></button>
+                        <button onclick="editAnyPass(${i})" title="كلمة السر" style="color:cyan; background:none; border:none; cursor:pointer;"><i class="fas fa-key"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function addNewUser() {
+            const n = document.getElementById('nNick').value;
+            const u = document.getElementById('nUser').value;
+            const p = document.getElementById('nPass').value;
+            const b = parseInt(document.getElementById('nBal').value || 0);
+            const r = document.getElementById('nRole').value;
+            if(n && u && p) {
+                db.push({nickname:n, user:u, pass:p, balance:b, role:r});
+                saveToStorage(); // حفظ فوري للمستخدم الجديد
+                alert("تمت الإضافة والحفظ بنجاح!");
+                updateBankList();
+                renderUsersTable();
+                document.getElementById('addUserDiv').style.display = 'none';
+            }
+        }
+
+        function delUser(i) { if(confirm("حذف الحساب؟")) { db.splice(i,1); saveToStorage(); updateBankList(); renderUsersTable(); } }
+        function changeRole(i) { db[i].role = db[i].role === 'member' ? 'admin' : 'member'; saveToStorage(); renderUsersTable(); loadUI(); }
+        function addCash(i) { const a = prompt("المبلغ:"); if(a) { db[i].balance += parseInt(a); saveToStorage(); renderUsersTable(); loadUI(); } }
+        function editAnyPass(i) { const p = prompt("الباسورد الجديد لـ " + db[i].nickname); if(p) { db[i].pass = p; saveToStorage(); renderUsersTable(); } }
+
+        function showTab(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function setTheme(m) {
+            const body = document.getElementById('bodyTag');
+            const ems = m === 'boy' ? ['🥶','☠️','💙','⚔️'] : ['💕','😇','😊','🌸'];
+            if(m === 'boy') {
+                body.style.backgroundColor = "#0d0d0d";
+                document.documentElement.style.setProperty('--neon-blue', '#00d4ff');
+            } else {
+                body.style.backgroundColor = "#fff0f5";
+                document.documentElement.style.setProperty('--neon-blue', '#ff69b4');
+            }
+            if(rainInterval) clearInterval(rainInterval);
+            rainInterval = setInterval(() => {
+                const e = document.createElement('div');
+                e.className = 'falling'; e.innerHTML = ems[Math.floor(Math.random()*ems.length)];
+                e.style.left = Math.random()*100+'vw'; e.style.animationDuration = (Math.random()*3+2)+'s';
+                document.body.appendChild(e);
+                setTimeout(() => e.remove(), 5000);
+            }, 300);
+        }
+
+        function toggleMusic() { 
+            const a = document.getElementById('bgMusic'); 
+            if(a.paused) { a.play(); alert("تم تشغيل الموسيقى"); } 
+            else { a.pause(); alert("تم كتم الموسيقى"); }
+        }
+        function toggleDiv(id) { const d = document.getElementById(id); d.style.display = d.style.display === 'none' ? 'block' : 'none'; }
+        function renderLogs() { document.getElementById('allLogs').innerHTML = logs.map(l => `<p style="border-bottom:1px solid #444; padding:5px;">${l}</p>`).join(''); }
+        function changePassPrompt() { const p = prompt("أدخل كلمة المرور الجديدة:"); if(p) { currentUser.pass = p; saveToStorage(); loadUI(); } }
+    </script>
+</body>
+</html>
